@@ -777,7 +777,11 @@ static int smmpt_bit_valid(struct sbi_trap_regs* regs, struct sbi_ecall_return* 
 	entry->mpt_entry_union.valid = 0;
 
 	/* mpt cache flush instruction mfence.mcpa */
-	__asm__ __volatile__(".insn r 0x73, 0x0, 0x12, x0, x0, x0");
+	__asm__ __volatile__(
+		".insn r 0x73, 0x0, 0x12, x0, x0, x0"
+		:
+		:
+		: "memory");
 
 	out->value = SBI_OK;
 	ret = SBI_OK;
@@ -943,7 +947,11 @@ static int smmpt_perm_revise_test(struct sbi_trap_regs* regs, struct sbi_ecall_r
 		      (((unsigned long)new_perm & 0x7) << (offset * 3));
 
 	/* mpt cache flush instruction mfence.mcpa */
-	__asm__ __volatile__(".insn r 0x73, 0x0, 0x12, x0, x0, x0");
+	__asm__ __volatile__(
+		".insn r 0x73, 0x0, 0x12, x0, x0, x0"
+		:
+		:
+		: "memory");
 
 	out->value = SBI_OK;
 	ret = SBI_OK;
@@ -1100,7 +1108,11 @@ static int smmpt_test_mem_init(struct sbi_trap_regs* regs, struct sbi_ecall_retu
 	
  	/* mpt cache flush instruction mfence.mcpa */
 	if (is_flush){
-		__asm__ __volatile__(".insn r 0x73, 0x0, 0x12, x0, x0, x0");
+		__asm__ __volatile__(
+		".insn r 0x73, 0x0, 0x12, x0, x0, x0"
+		:
+		:
+		: "memory");
 	}
 	
 	out->value = SBI_OK;
