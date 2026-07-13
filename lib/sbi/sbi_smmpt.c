@@ -17,6 +17,7 @@
  */
 
 #include <sbi/sbi_smmpt.h>
+#include <sbi/sbi_string.h>
 #include <sbi/riscv_encoding.h>
 #include <sbi/sbi_bitops.h>
 #include <sbi/riscv_asm.h>
@@ -205,6 +206,8 @@ int add_mpt_region(mpt_entry_t *mpt, unsigned long *base,
             new_mpt = sbi_aligned_alloc_from(smmpt_hpctrl, PAGE_SIZE, TABLE_SIZE);
             if (!new_mpt)
                 return SBI_ENOMEM;
+
+            sbi_memset(new_mpt, 0, TABLE_SIZE);
 				
 			next_level_size = level_sizes[level - 1] * OFFSET_ENTRIES;
             if (next_level_size > *size)
@@ -241,12 +244,19 @@ static int initialize_mpt(struct sbi_domain *dom, struct sbi_scratch *scratch)
 	/* Allocate memory for MPT root table */
 	if (!dom->mpt) {
 		if (level == 5) { /* Smmpt64 root: 32 KiB & 32 KiB alignment */
-			dom->mpt = sbi_aligned_alloc_from(smmpt_hpctrl, PAGE_SIZE << 1, PAGE_SIZE << 1);
+			dom->mpt = sbi_aligned_alloc_from(smmpt_hpctrl,
+							 SMMPT64_ROOT_ALIGN,
+							 SMMPT64_ROOT_SIZE);
 		} else {
 			dom->mpt = sbi_aligned_alloc_from(smmpt_hpctrl, PAGE_SIZE, PAGE_SIZE);
 		}
 		if (!dom->mpt)
 			return SBI_ENOMEM;
+
+		if (level == 5)
+			sbi_memset(dom->mpt, 0, SMMPT64_ROOT_SIZE);
+		else
+			sbi_memset(dom->mpt, 0, TABLE_SIZE);
 
 		/* Initialize all covered SU-RWX memregions */
 		sbi_domain_for_each_memregion(dom, reg) {

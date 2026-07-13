@@ -143,7 +143,7 @@ typedef struct
 	(4ULL * MiB)
 #define ENABLE_NAPOT_LEAF_LIST \
     (0),  /* L0: 4K page */ \
-    (1)    /* L1: 4M page */
+    (0)    /* L1: 4M page; NAPOT disabled for baseline */
 #else
 #define LEVEL_SIZE_LIST \
 	(4ULL * KiB),   /* L0: per 4KiB subpage tuple in leaf */ \
@@ -154,8 +154,8 @@ typedef struct
 	(128ULL * PiB)  /* L5 */
 #define ENABLE_NAPOT_LEAF_LIST \
     (0),   /* L0: 4K page */ \
-    (1),   /* L1: 2M page */ \
-    (1),   /* L2: 1G page */ \
+    (0),   /* L1: 2M page; NAPOT disabled for baseline */ \
+    (0),   /* L2: 1G page; NAPOT disabled for baseline */ \
     (0),   /* L3: 512G page */ \
     (0),   /* L4: 256T page */ \
     (0)    /* L5: 128P page */
